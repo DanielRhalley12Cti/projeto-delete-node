@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Lista de Produtos</title>
+</head>
+<body>
+
+<h1>Produtos</h1>
+<div id="lista"></div>
+
+<script>
+const API_URL = "http://localhost:3000/produtos";
+
+async function carregarProdutos() {
+  try {
+    const resposta = await fetch(API_URL);
+
+    if (!resposta.ok) {
+      throw new Error("Erro ao buscar produtos");
+    }
+
+    const produtos = await resposta.json();
+
+    const lista = document.getElementById("lista");
+    lista.innerHTML = "";
+
+    if (produtos.length === 0) {
+      lista.innerHTML = "<p>Nenhum produto cadastrado.</p>";
+      return;
+    }
+
+    produtos.forEach(produto => {
+      const card = document.createElement("div");
+
+      card.style.border = "1px solid black";
+      card.style.margin = "10px";
+      card.style.padding = "10px";
+
+      card.innerHTML = `
+        <h3>${produto.nome}</h3>
+        <p>Preço: R$ ${produto.preco}</p>
+        <button data-id="${produto._id}">
+          Excluir
+        </button>
+      `;
+
+      const botao = card.querySelector("button");
+
+      botao.addEventListener("click", () => {
+        deletarProduto(produto._id);
+      });
+
+      lista.appendChild(card);
+    });
+
+  } catch (erro) {
+    alert("Erro ao carregar produtos");
+    console.error(erro);
+  }
+}
+
+async function deletarProduto(id) {
+  try {
+    const resposta = await fetch(`${API_URL}/${id}`, {
+      method: "DELETE"
+    });
+
+    if (!resposta.ok) {
+      throw new Error("Erro ao deletar");
+    }
+
+    const dados = await resposta.json();
+
+    alert(dados.mensagem);
+
+    carregarProdutos(); // Atualiza lista
+
+  } catch (erro) {
+    alert("Erro ao deletar produto");
+    console.error(erro);
+  }
+}
+
+// Carrega ao iniciar
+carregarProdutos();
+</script>
+
+</body>
+</html>
